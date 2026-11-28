@@ -72,7 +72,7 @@ keytool -list -v -keystore ~/eisenhauer-key.keystore \
 
 **Output Beispiel:**
 ```
-SHA256: A8:A4:28:53:89:4F:40:05:B5:78:89:5E:9E:C8:74:E9...
+SHA256: <SHA256-FINGERPRINT>
 ```
 
 - [ ] Notiere SHA-256 Fingerprint (wird für assetlinks.json benötigt)
@@ -80,6 +80,11 @@ SHA256: A8:A4:28:53:89:4F:40:05:B5:78:89:5E:9E:C8:74:E9...
 - [ ] **WICHTIG:** Password merken (wird für Build benötigt)
 
 #### Tag 5-7: assetlinks.json Setup
+
+> **Fingerprint-Quelle (#493):** In der Doku stehen bewusst keine echten Fingerprints mehr.
+> Maßgeblich ist `.well-known/assetlinks.json` im Repo `S540d.github.io` (Root-Domain,
+> von dort prüft Android die App-Links). Der eigene Wert kommt aus der Play Console
+> (App-Signatur → SHA-256) bzw. `keytool -list -v`.
 
 **Was ist assetlinks.json?**
 - Verlinkt PWA mit Android App für "seamless" Integration
@@ -98,7 +103,7 @@ Erstelle Datei: `public/.well-known/assetlinks.json`
       "namespace": "android_app",
       "package_name": "com.sven4321.eisenhauer",
       "sha256_cert_fingerprints": [
-        "A8:A4:28:53:89:4F:40:05:B5:78:89:5E:9E:C8:74:E9:03:E4:C9:31:F5:B3:20:32:CF:08:A2:98:C9:08:0B:88"
+        "<SHA256-FINGERPRINT>"
       ]
     }
   }

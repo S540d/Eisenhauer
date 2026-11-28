@@ -30,7 +30,7 @@ if (fs.existsSync(versionJsonPath)) {
   versionJson.buildTime = Date.now();
   versionJson.timestamp = new Date().toISOString();
   fs.writeFileSync(versionJsonPath, JSON.stringify(versionJson, null, 2) + '\n', 'utf8');
-  console.log(`✅ version.json → ${VERSION}`);
+  console.info(`✅ version.json → ${VERSION}`);
 }
 
 // Update Android/app/build.gradle versionName
@@ -39,7 +39,7 @@ if (fs.existsSync(buildGradlePath)) {
   let gradle = fs.readFileSync(buildGradlePath, 'utf8');
   gradle = gradle.replace(/versionName\s+"[0-9.]+"/, `versionName "${VERSION}"`);
   fs.writeFileSync(buildGradlePath, gradle, 'utf8');
-  console.log(`✅ Android/app/build.gradle versionName → ${VERSION}`);
+  console.info(`✅ Android/app/build.gradle versionName → ${VERSION}`);
 }
 
 // Files to update

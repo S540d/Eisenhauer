@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 🔒 Sicherheit
+- **Audit 2026-11 (#493):** Pages-Deploy startet nur noch nach einem grünen CI-Lauf
+  aus einem **Push** ins eigene Repo (`workflow_run.event`/`head_repository`-Check),
+  `build-android.yml` mit `permissions: contents: read`, neuer CodeQL-Workflow.
+  Falsche/widersprüchliche Signing-Fingerprints aus der Doku entfernt (maßgeblich ist
+  `assetlinks.json` in `S540d.github.io`), wirkungsloses `_headers` gelöscht,
+  `console.log` in `update-version.js` → `console.info`.
+
 ### ✅ Testing
 - **Firebase-Mock in Unit-Tests:** `firebase-init.js` wird in `tests/setup.js` global gemockt —
   `storage.test.js` (31 Tests) laufen jetzt durch statt mit `auth/invalid-api-key` zu crashen
