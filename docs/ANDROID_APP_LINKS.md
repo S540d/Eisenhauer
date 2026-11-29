@@ -60,6 +60,11 @@ Android App Links ermöglichen es, dass beim Klicken auf einen Website-Link auto
 
 ### Schritt 1: assetlinks.json erstellen
 
+> **Fingerprint-Quelle (#493):** In der Doku stehen bewusst keine echten Fingerprints mehr.
+> Maßgeblich ist `.well-known/assetlinks.json` im Repo `S540d.github.io` (Root-Domain,
+> von dort prüft Android die App-Links). Der eigene Wert kommt aus der Play Console
+> (App-Signatur → SHA-256) bzw. `keytool -list -v`.
+
 ```bash
 mkdir -p public/.well-known
 ```
@@ -73,7 +78,7 @@ mkdir -p public/.well-known
       "namespace": "android_app",
       "package_name": "com.yourcompany.yourapp",
       "sha256_cert_fingerprints": [
-        "C9:B7:5C:A8:F4:23:48:5D:D6:E3:87:EB:9A:13:5B:4F:B8:24:A4:AE:E5:56:9C:58:56:E6:E6:AE:73:C4:BB:78"
+        "<SHA256-FINGERPRINT>"
       ]
     }
   }

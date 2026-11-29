@@ -20,6 +20,10 @@ on:
       - 'Android/**'
       - '.github/workflows/build-android.yml'
 
+# Least Privilege (#493): nur Checkout + Artifact-Upload, kein Schreibzugriff nötig.
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true

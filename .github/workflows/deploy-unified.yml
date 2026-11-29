@@ -28,10 +28,15 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # Only deploy if CI passed (or manual trigger)
+    # Only deploy if CI passed on a push to this repo (or manual trigger).
+    # event/head_repository-Check (#493): Ein grüner CI-Lauf eines PRs, dessen
+    # Head-Branch zufällig main/testing heißt (inkl. Fork-PRs), darf keinen
+    # Deploy mit Produktions-Secrets auslösen.
     if: >
       github.event_name == 'workflow_dispatch' ||
-      github.event.workflow_run.conclusion == 'success'
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
 
     steps:
       - name: Checkout repository
