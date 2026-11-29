@@ -5,7 +5,7 @@
   "main": "index.html",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=26"
   },
   "scripts": {
     "dev": "vite",

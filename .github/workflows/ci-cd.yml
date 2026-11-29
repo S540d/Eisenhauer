@@ -155,9 +155,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '20'
+        uses: ./.github/actions/setup-node
 
       # Gate mit befristeter Allowlist (.audit-allowlist.json), Vorlage: DrawFromMemory / project-templates#171.
       # Blockiert bei high/critical-Advisories ohne Allowlist-Eintrag und bei abgelaufenen Ausnahmen.

@@ -29,6 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Backup-Datum aktualisiert (#257):** `docs/last-backup.txt` auf 2026-06-15 gesetzt
 
 ### 🔧 Maintenance
+- **Node.js 26 LTS (#496):** `.nvmrc` = 26 als einzige Quelle der Node-Version,
+  `engines.node` = `>=26`, Composite-Action `setup-node` auf `actions/setup-node@v7`;
+  der Security-Job nutzt jetzt ebenfalls die Composite-Action statt fester
+  `node-version: '20'` (project-templates#195, Welle 1).
 - **Firebase Analytics entfernt (#320 rückgängig):** Aus Datenschutzgründen wird keine
   Firebase/Google Analytics mehr genutzt — `getAnalytics`/`logEvent`/`isSupported`-Import,
   `analyticsPromise`, `logAppOpen()`, `measurementId` und das
