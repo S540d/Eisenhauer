@@ -9,6 +9,65 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.6] - 2026-12-16
+
+### 🔒 Sicherheit
+- **Audit 2026-11 (#493):** Pages-Deploy startet nur noch nach einem grünen CI-Lauf
+  aus einem **Push** ins eigene Repo (`workflow_run.event`/`head_repository`-Check),
+  `build-android.yml` mit `permissions: contents: read`.
+  Falsche/widersprüchliche Signing-Fingerprints aus der Doku entfernt (maßgeblich ist
+  `assetlinks.json` in `S540d.github.io`), wirkungsloses `_headers` gelöscht,
+  `console.log` in `update-version.js` → `console.info`.
+- **Firebase 13, Sentry 11, vite-plugin-pwa 2** (#478–#480) und npm-Overrides gegen
+  Audit-Befunde (#484); npm-Audit-Gate in CI mit befristeter Allowlist statt nicht
+  blockierendem Audit.
+
+### ✨ Features
+- **Über-Dialog (#457):** zeigt jetzt Version, Impressum und Datenschutz.
+
+### 🐛 Bug Fixes
+- **Testing-Umgebung isoliert (#406):** Die Testing-URL wird ohne Firebase gebaut und
+  startet im Gastmodus – kein Zugriff mehr auf Live-Daten.
+- **Offline-Cache:** Ein `minimatch`-Override hatte den Service-Worker-Precache geleert
+  (3 statt 19 Einträge); Override entfernt.
+
+### 🔧 Maintenance
+- **Android: Mindestversion Android 7.0 (API 24)** statt 6.0 (API 23) – Voraussetzung für
+  den automatischen Schutz von Google Play; `versionCode` 30 → 31.
+- **Node.js 26 LTS (#496):** `.nvmrc` = 26 als einzige Quelle der Node-Version,
+  `engines.node` = `>=26`, Composite-Action `setup-node` auf `actions/setup-node@v7`;
+  der Security-Job nutzt jetzt ebenfalls die Composite-Action statt fester
+  `node-version: '20'` (project-templates#195, Welle 1).
+- **Community-Standards (project-templates#196):** Lizenz auf PolyForm Noncommercial 1.0.0
+  vereinheitlicht; `CONTRIBUTING.md` und Issue-/PR-Templates entfernt (zentral in `S540d/.github`).
+- Code-Health-Audit (#442/#443), Dependabot gegen `testing`, monatlich und gruppiert.
+
+> Die Abschnitte 1.12.0–1.12.5 wurden am 2026-12-16 aus der Git-History nachgetragen.
+
+## [1.12.5] - 2026-09-05
+
+Reines Android-Bugfix-Release (`versionCode` 30), die Web-App blieb auf 1.12.4.
+
+### 🐛 Bug Fixes
+- **App-Start-Crash (#434):** `ManageDataLauncherActivity` fehlte nach dem
+  androidbrowserhelper-Upgrade im Manifest.
+
+## [1.12.4] - 2026-09-02
+
+### ✨ Features
+- **Notizen (#371):** Notizen an Aufgaben und eine freistehende Notizen-Sammlung.
+- **Aufgaben bearbeiten (#378):** bestehende Aufgaben im Quick-Add-Dialog ändern.
+- **Cloud-Backup auf Firestore (#403/#404):** mit Wiederherstellungs-Dialog und
+  geräteübergreifender Backup-Anzeige.
+
+### 🐛 Bug Fixes
+- Fälligkeitsdatum-Kalender öffnete sich nicht (#369).
+- Fehlgeschlagene Backups wurden als Erfolg angezeigt; Daten-Buttons eindeutig beschriftet (#408/#409, #411).
+- Zeichenzähler im Quick-Add-Dialog (#401/#405), Notizen-Feld-Styling.
+- Android: Edge-to-Edge-Deprecations behoben (#368), R8-Shrinking wieder wirksam (#367).
+
+## [1.12.2] - 2026-07-22
+
 ### ✅ Testing
 - **Firebase-Mock in Unit-Tests:** `firebase-init.js` wird in `tests/setup.js` global gemockt —
   `storage.test.js` (31 Tests) laufen jetzt durch statt mit `auth/invalid-api-key` zu crashen
@@ -35,20 +94,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Test-Qualität (#286):** Skip-Szenario für Reorder-Buttons korrekt abgedeckt
   (echter corrupt-getter-Task löst den Skip aus, Buttons korrekt disabled)
 
-### 🐛 Bug Fixes
-- **Weiße/leere Startseite – Aufgaben unsichtbar (Render-Robustheit)**
-  - Eine einzelne defekte Aufgabe (z. B. ungültiges `dueDate`/`completedAt` oder
-    fehlerhaftes `recurring`-Objekt) brach die gesamte Render-Schleife ab, sodass
-    **keine** Aufgaben mehr angezeigt wurden („hängt auf der Startseite fest“).
-    Cache löschen/Neuinstallation half nicht, da die defekten Daten im
-    synchronisierten Speicher (Firestore/IndexedDB) lagen, nicht im Browser-Cache.
-  - `renderSegment`/`renderAllTasks` rendern Aufgaben und Segmente jetzt isoliert:
-    eine fehlerhafte Aufgabe wird übersprungen und geloggt, alle übrigen werden
-    normal angezeigt.
-  - Ungültige Datumswerte in `createTaskElement` werden abgefangen, statt
-    „Invalid Date“ zu rendern oder eine Exception zu werfen.
-  - Regressionstests ergänzt (`tests/unit/render-resilience.test.js`).
-
 ### ✨ Features
 - **Export als CSV & Markdown (#179)**
   - Aufgaben können als CSV-Datei oder formatiertes Markdown exportiert werden
@@ -66,6 +111,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Zeigt Anzahl und prozentualen Anteil aktiver Aufgaben pro Quadrant als CSS-Balkendiagramm
   - Farben entsprechen den Quadrant-Farben der Matrix
   - Nur sichtbar wenn „Smart Features" in den Einstellungen aktiviert ist
+
+## [1.12.1] - 2026-06-13
+
+### 🐛 Bug Fixes
+- **Weiße/leere Startseite – Aufgaben unsichtbar (Render-Robustheit)**
+  - Eine einzelne defekte Aufgabe (z. B. ungültiges `dueDate`/`completedAt` oder
+    fehlerhaftes `recurring`-Objekt) brach die gesamte Render-Schleife ab, sodass
+    **keine** Aufgaben mehr angezeigt wurden („hängt auf der Startseite fest“).
+    Cache löschen/Neuinstallation half nicht, da die defekten Daten im
+    synchronisierten Speicher (Firestore/IndexedDB) lagen, nicht im Browser-Cache.
+  - `renderSegment`/`renderAllTasks` rendern Aufgaben und Segmente jetzt isoliert:
+    eine fehlerhafte Aufgabe wird übersprungen und geloggt, alle übrigen werden
+    normal angezeigt.
+  - Ungültige Datumswerte in `createTaskElement` werden abgefangen, statt
+    „Invalid Date“ zu rendern oder eine Exception zu werfen.
+  - Regressionstests ergänzt (`tests/unit/render-resilience.test.js`).
+
+## [1.12.0] - 2026-06-03
+
+### ✨ Features
 - **Kalender-Umschalter zwischen Privat und Beruflich (#259)**
   - Sichtbarer Umschalter im Kopfbereich: Alle / Privat / Beruflich
   - Filtert die angezeigten Aufgaben nach der aktiven Kategorie
