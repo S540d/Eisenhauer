@@ -52,13 +52,17 @@ Der alte TWA-Splash-Screen (Gradient-Drawable `splash_background.xml` mit Icon i
 
 Beim App-Start wird jetzt ausschließlich der moderne PWA-Splash-Screen angezeigt.
 
+### Debug- und Release-Build nicht gleichzeitig installierbar (Issue #516, offen)
+
+Die FileProvider-Authority steht in `AndroidManifest.xml` fest auf `com.sven4321.eisenhauer.fileprovider` statt `${applicationId}.fileprovider`. Liegt eine Debug-/Staging-/Beta-Variante auf dem Gerät, scheitert die Installation der Release-Variante mit `INSTALL_FAILED_CONFLICTING_PROVIDER`. Bis zum Fix für den Gerätetest die andere Variante deinstallieren (löscht deren lokale Daten, vorher fragen).
+
 ### Edge-to-Edge / Android 15 API-Deprecations (Issue #368, PR #374, gemerged)
 
 `androidbrowserhelper` 2.5.0 → 2.7.2 angehoben, behebt Play-Console-Meldung zu deprecated Edge-to-Edge-APIs in der TWA-Library; kein eigener App-Code betroffen. Details: [`docs/INCIDENTS.md`](docs/INCIDENTS.md#edge-to-edge--android-15-api-deprecations-issue-368-pr-374-gemerged).
 
-### R8/ProGuard-Optimierung (Issue #367, PR #375, gemerged – Gerätetest offen)
+### R8/ProGuard-Optimierung (Issue #367, PR #375, gemerged – am Gerät verifiziert)
 
-Blanket `-keep class androidx.** { *; }` aus `proguard-rules.pro` entfernt (machte R8-Shrinking wirkungslos). **Nicht auf echtem Gerät verifiziert** – vor jedem Play-Store-Upload zwingend `./gradlew bundleRelease` + Gerätetest. Details: [`docs/INCIDENTS.md`](docs/INCIDENTS.md#r8proguard-optimierung-greift-nicht-issue-367-pr-375-gemerged--verifikation-offen).
+Blanket `-keep class androidx.** { *; }` aus `proguard-rules.pro` entfernt (machte R8-Shrinking wirkungslos). **Am 2026-12-17 mit v1.12.6/vc31 am Gerät verifiziert** (Universal-APK aus dem signierten Release-AAB, Nexus 6 / Android 7.1). Nach jeder Änderung an `proguard-rules.pro` oder einem Library-Upgrade wieder so testen: `bundletool build-apks --mode=universal` aus dem Release-AAB, per `adb install` aufs Gerät. Details: [`docs/INCIDENTS.md`](docs/INCIDENTS.md#r8proguard-optimierung-greift-nicht-issue-367-pr-375-gemerged--verifikation-offen).
 
 ### App-Start-Crash: ManageDataLauncherActivity fehlte im Manifest (Issue #434, PR #435/#436, gemerged, Release v1.12.5/vc30)
 
@@ -198,7 +202,7 @@ Vier Dependabot-PRs bleiben absichtlich offen, weil ihr `CI/CD - Automated Quali
 
 - **#427 – TypeScript 5.9.3 → 7.0.2:** `npm ci` bricht mit `ERESOLVE` ab. `@typescript-eslint/eslint-plugin@8.68.0` verlangt Peer `typescript@">=4.8.4 <6.1.0"` – TS7 (der neue Go-basierte Compiler, überspringt sogar Major 6) wird vom aktuell installierten `@typescript-eslint` schlicht nicht unterstützt. Kein Fix im Repo möglich, bis `@typescript-eslint/*` ein TS7-kompatibles Release bringt. Nichts tun, PR offen lassen.
 - **#426 – Vite 7.3.6 → 8.2.2:** `npm ci` läuft durch, aber `npm run build` bricht mit `TypeError: manualChunks is not a function` ab. Vite 8 nutzt den Rolldown-Bundler, der für `manualChunks` in `vite.config.js` nur noch eine **Funktion** akzeptiert, kein Objekt mehr. Real behebbar, aber erfordert eine Code-Änderung an `vite.config.js` über den reinen Dependency-Bump hinaus – bewusst nicht ungefragt umgesetzt.
-- **#449/#450 – @vitest/ui bzw. vitest 4.1.11 → 5.0.0:** gleicher Root Cause, daher als ein Punkt geführt. `npm ci` bricht mit `ERESOLVE` ab: Dependabot bumpt jeweils nur ein Vitest-Teilpaket, `@vitest/coverage-v8` bleibt auf `^4.1.11` stehen und verlangt Peer `vitest@4.1.11` – Konflikt mit dem gleichzeitig geforderten `vitest@^5.0.0`. Selbst nach einem synchronen Bump aller `@vitest/*`-Pakete auf 5.0.0 wäre als nächstes Hindernis Node im Weg: vitest 5 verlangt `^22.12.0 || ^24.0.0 || >=26.0.0`, das Repo läuft laut `.nvmrc` auf Node 20. Ein probeweiser vollständiger Bump aller drei Pakete auf 5.0.1 zeigt zusätzlich, dass `tests/setup.js` bricht (`global.localStorage = ...` schlägt fehl, weil happy-doms Vitest-5-Integration `window.localStorage` nur noch als Getter bereitstellt). Kein Fix im Rahmen eines reinen Dependency-Bumps – erfordert einen bewusst geplanten Node-Versions-Wechsel (CI-Runner, Android-Toolchain-Kompatibilität prüfen), einen zusammengefassten `@vitest/*`-Group-Bump und eine Anpassung von `tests/setup.js`. Beide PRs offen lassen, bis das angegangen wird.
+- **#449/#450 – @vitest/ui bzw. vitest 4.1.11 → 5.0.0:** gleicher Root Cause, daher als ein Punkt geführt. `npm ci` bricht mit `ERESOLVE` ab: Dependabot bumpt jeweils nur ein Vitest-Teilpaket, `@vitest/coverage-v8` bleibt auf `^4.1.11` stehen und verlangt Peer `vitest@4.1.11` – Konflikt mit dem gleichzeitig geforderten `vitest@^5.0.0`. Selbst nach einem synchronen Bump aller `@vitest/*`-Pakete auf 5.0.0 wäre als nächstes Hindernis Node im Weg: vitest 5 verlangt `^22.12.0 || ^24.0.0 || >=26.0.0`, das Repo lief damals laut `.nvmrc` auf Node 20 (seit #502/#496 Node 26, diese Hürde ist weg). Ein probeweiser vollständiger Bump aller drei Pakete auf 5.0.1 zeigt zusätzlich, dass `tests/setup.js` bricht (`global.localStorage = ...` schlägt fehl, weil happy-doms Vitest-5-Integration `window.localStorage` nur noch als Getter bereitstellt). Kein Fix im Rahmen eines reinen Dependency-Bumps – erfordert einen bewusst geplanten Node-Versions-Wechsel (CI-Runner, Android-Toolchain-Kompatibilität prüfen), einen zusammengefassten `@vitest/*`-Group-Bump und eine Anpassung von `tests/setup.js`. Beide PRs offen lassen, bis das angegangen wird.
   - **#449 wurde am 2026-09-07 trotzdem direkt auf `main` gemergt** (Verstoß gegen „Merge auf main nur mit expliziter schriftlicher Freigabe" – vermutlich versehentlich als Teil des Batches #445–#450 durchgerutscht, da es strukturell wie die unkritischen CI-Bumps aussah). Bump nur des Teilpakets `@vitest/ui` auf 5.0.0, ohne `vitest`/`@vitest/coverage-v8` mitzuziehen → `npm ci` auf `main` seitdem kaputt (ERESOLVE), bis zum Fix in PR #461 (2026-09-20) unbemerkt, weil auf `main` selbst kein CI-Lauf mehr stattfand (kein Push, keine PRs direkt gegen `main` offen) und die Kollision erst beim nächsten Release-PR `testing`→`main` (#459) auffiel. Fix: `@vitest/ui` in PR #461 zurück auf `^4.1.11`. **Lehre:** Ein einzelnes Dependabot-Paket aus einer PR-Gruppe zu mergen, ohne die anderen PRs derselben Gruppe (hier #450, das `vitest`+`@vitest/coverage-v8` gemeinsam gebumpt hätte) zu prüfen, kann `npm ci` auf `main` lautlos brechen.
 
 Alle vier PRs vor einem erneuten Dependency-Update-Lauf nicht blind mergen, nur weil `review-gate` grün ist – das prüft nur Merge-Konflikte, nicht den echten Build. Nach jedem Dependabot-Merge-Batch zusätzlich `npm ci` (nicht `npm install`) frisch (ohne bestehendes `node_modules`) gegen den neuen `main`-Stand verifizieren, gerade wenn nur ein Teil einer PR-Gruppe gemergt wird.
@@ -219,17 +223,16 @@ Gemessen über die in `vitest.config.js` `coverage.include` gelisteten Module (a
 - CI führt Tests mit `--exclude="tests/unit/storage.test.js"` aus (separates Problem: `storage.js` selbst ist ohnehin nicht in `coverage.include`)
 - Coverage-Badge in `README.md` verlinkt auf `ci-cd.yml`
 
-## Offene Issues (Backlog-Stand 2026-11-03)
+## Offene Issues (Backlog-Stand 2026-12-17)
 
 Der Backlog wurde am 2026-07-29 von 19 auf 7 offene Issues konsolidiert. Am 2026-08-27 kamen aus dem Rollout #404 drei Befunde dazu (#406, #408, #409), #359 wurde geschlossen. #409 und #408 wurden per PR #411 auf `testing` gefixt und sind inzwischen (Release nach `main` erfolgt) auf GitHub geschlossen. Am 2026-09-03 wurde #428 (5 Dependabot-High-Severity-Alerts) durch reguläre Dependency-Bumps auf `main` geschlossen. Am 2026-09-04 wurde #296 wegen Sicherheitsbedenken geschlossen. Am 2026-09-05 kam #434 (App-Start-Crash) dazu und wurde noch am selben Tag per PR #435/#436 gefixt und mit Release v1.12.5/vc30 automatisch geschlossen (siehe Abschnitt „App-Start-Crash: ManageDataLauncherActivity" oben). Am 2026-09-06 wurde der erste wiederkehrende Code-Health-Audit als #442 angelegt und alle 7 Befunde noch am selben Tag per PR #443 auf `testing` umgesetzt und geschlossen (siehe „Kürzlich erledigt" unten).
 
 | # | Titel | Prio |
 |---|-------|------|
-| #485 | **Security: `@grpc/grpc-js` (4 High) über Firebase** – Risiko akzeptiert (Web-SDK nutzt im Browser kein gRPC), bei jedem Firebase-Update prüfen; Dependabot-Alerts manuell als „not used“ schließen. Details: `docs/SECURITY.md` | Low |
+| #516 | **Android: FileProvider-Authority an `applicationId` koppeln** – Debug und Release nicht gleichzeitig installierbar, siehe Abschnitt im Android-Teil oben. Kann mit dem nächsten AAB mitgehen | Low |
+| #493 | **Audit 2026-11:** Deploy-Trigger ohne Event-Check, Audit nicht blockierend, falscher Fingerprint in Doku | Medium |
 | #352 | **Strategie/Epic: App aufwerten** – Dachplanung (Reflect/Focus/Capture), löst das alte Brainstorm #179 ab. B1–B3 erledigt, A1–A5/B4/B5/C offen | Medium |
 | #324 | Sentry-Projekt anlegen + Secrets in GitHub Actions hinterlegen (reiner Ops-Task, Code ist fertig) | Medium |
-
-> **Zusätzlich offen (nicht als eigenes Issue getrackt):** Gerätetest des signierten v1.12.5/vc30-Release-Builds auf dem Nexus/Android-Go-Gerät nach dem Play-Store-Rollout vom 2026-09-05 steht noch aus (User testet „später nochmal"). Nur der lokale Debug-Build wurde bisher am Gerät verifiziert.
 
 > **Wichtig für künftige Backlog-Updates:** Diese Tabelle listete zuvor mehrere längst geschlossene Issues (#263, #265, #256, #245, und – bis zum 2026-08-28-Abgleich – #385, #348, #351, #266). Vor dem Ergänzen bitte gegen die tatsächlich offenen Issues auf GitHub abgleichen, nicht blind fortschreiben.
 
@@ -251,6 +254,8 @@ Geschlossen und warum – damit nicht später erneut aufgemacht:
 | #19 | eigene Domain aktuell nicht geplant |
 
 ### Kürzlich erledigt
+
+- **2026-12-17 – Release 1.12.6 / vc31 (#512, Release-PR #511):** Web und Android wieder auf derselben Version. `minSdk` 24 (die Play Console verlangt das für den automatischen Schutz). Node 26 über `.nvmrc` (#502, #496 geschlossen); ein Test-AAB dafür war nicht nötig, weil die TWA kein JavaScript im AAB enthält. R8-Gerätetest (#367) bestanden. Tag `v1.12.6`. Nachgezogen: `timeout-minutes: 15` für den E2E-Job (#515), nachdem er bei #511 20 Minuten in „Install Playwright Browsers" hing.
 
 - **2026-11-03 – #406 Testing-Umgebung isoliert (PR #489, Release #486):** Die Testing-URL wird ohne Firebase gebaut (`VITE_DISABLE_CLOUD=true`) und startet direkt im Gastmodus. Damit kann sie keine Live-Daten mehr erreichen (betrifft auch die Android-Beta-App). Firebase-Secrets gibt es nur noch für den Produktions-Build, `rules:deploy:testing` ist entfernt. Im selben Release: #488 entfernt den `minimatch`-Override aus #484, der den Service-Worker-Precache leerte (3 statt 19 Einträge). PRs gegen `testing` bekommen keine CI, deshalb vor dem Merge lokal Build und Precache-Zahl prüfen.
 
@@ -281,7 +286,7 @@ Geschlossen und warum – damit nicht später erneut aufgemacht:
 - **PR #378** – Bestehende Aufgaben lassen sich per Klick auf den Task-Text im wiederverwendeten Quick-Add-Modal bearbeiten (Prefill + `updateTask()` statt neuer Aufgabe); siehe Abschnitt „Bestehende Aufgaben bearbeiten" oben
 - **#368** – `androidbrowserhelper` 2.5.0 → 2.7.2 angehoben, behebt Play-Console-Meldung zu deprecated Edge-to-Edge-APIs (`setStatusBarColor`/`setNavigationBarColor`) in der TWA-Library; kein eigener App-Code betroffen; siehe Abschnitt „Edge-to-Edge / Android 15 API-Deprecations" oben (PR #374, gemerged)
 - **#337** – `saveAllTasks()` nutzt jetzt `saveAllTasksToFirestore()` (Firestore `writeBatch`, gechunkt à 500 Ops) statt sequentieller Einzel-Writes; bestehende Storage-Exports unverändert importierbar, siehe Abschnitt „Performance: saveAllTasks() per Firestore-Batch" oben (PR #374, gemerged)
-- **#367 (Code-Teil)** – blanket `-keep class androidx.** { *; }` aus `proguard-rules.pro` entfernt (PR #375, gemerged); Issue bleibt offen bis zum Gerätetest, siehe Abschnitt „R8/ProGuard-Optimierung" oben
+- **#367** – blanket `-keep class androidx.** { *; }` aus `proguard-rules.pro` entfernt (PR #375, gemerged); Gerätetest mit v1.12.6/vc31 am 2026-12-17 bestanden, siehe Abschnitt „R8/ProGuard-Optimierung" oben
 - **#330** – `concurrency: { group: ${{ github.workflow }}-${{ github.ref }}, cancel-in-progress: true }` in `ci-cd.yml`, `pr-review.yml`, `standards-audit.yml`, `mergeability.yml`, `build-android.yml`, `cache-cleanup.yml` ergänzt (Vorlage: `deploy-unified.yml`), verhindert redundante Parallel-Läufe bei schnell aufeinanderfolgenden Pushes (PR #360). Umsetzung bereits auf `testing`; das GitHub-Issue war nur nicht geschlossen worden.
 - **#352 B1–B3** – Design-Tokens konsolidiert (`--primary-color`/`--primary`/`--primary-rgb`/`--hover-bg` echt definiert), Onboarding mit dismissable Demo-Tasks + Quadranten-Erklärung + freundlichen Empty States (`js/modules/onboarding.js`), „Erledigt"-Micro-Interaction + klareres Drag-Feedback (Segment-Dimming), siehe Abschnitt „Design-Tokens, Onboarding & Micro-Interactions" oben
 - **PR #346** – Quick-Add-Modal verschlankt: Icon-Toggles für Wiederholung/Fälligkeit (Stil des Fokus-Modus-Toggles), Cancel-Button entfernt, Add-Button durch OK neben dem Eingabefeld ersetzt
